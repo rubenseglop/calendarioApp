@@ -411,32 +411,47 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
 class BirthdayWidgetProvider : BaseCalendarWidgetProvider() {
     override fun createViews(context: Context): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list)
+        val today = LocalDate.now()
+        views.setTextViewText(R.id.widget_date_number, today.dayOfMonth.toString())
+        views.setTextViewText(R.id.widget_list_title,
+            today.dayOfWeek.getDisplayName(TextStyle.FULL, widgetLocale).replaceFirstChar { it.uppercase(widgetLocale) })
+        views.setTextViewText(R.id.widget_list_subtitle, "Cumpleaños")
         views.setViewVisibility(R.id.widget_action_buttons, android.view.View.GONE)
-        views.setTextViewText(R.id.widget_list_title, "Cumpleaños")
-        views.setTextViewText(R.id.widget_list_subtitle, "De tus contactos")
+        views.setViewVisibility(R.id.widget_add_event, android.view.View.GONE)
+        views.setViewVisibility(R.id.widget_refresh, android.view.View.GONE)
         views.removeAllViews(R.id.widget_list_items)
-        val widgetSettings = AppSettings.load(context)
-        val accent = widgetAccent(widgetSettings)
-        val (_, primaryText, secondaryText) = widgetPalette(context, widgetSettings)
+        val settings = AppSettings.load(context)
+        val (_, primaryText, secondaryText) = widgetPalette(context, settings)
+        views.setTextColor(R.id.widget_date_number, primaryText)
         views.setTextColor(R.id.widget_list_title, primaryText)
         views.setTextColor(R.id.widget_list_subtitle, secondaryText)
         views.setTextColor(R.id.widget_list_empty, secondaryText)
-        val birthdays = WidgetData.birthdays(context, LocalDate.now(), widgetSettings.widgetDays, widgetSettings.widgetEventCount)
+        val birthdays = WidgetData.birthdays(context, today, settings.widgetDays, settings.widgetEventCount)
         if (birthdays.isEmpty()) {
             views.setTextViewText(R.id.widget_list_empty,
-                if (!widgetSettings.showBirthdays) "Cumpleaños desactivados en Ajustes"
+                if (!settings.showBirthdays) "Cumpleaños desactivados en Ajustes"
                 else "Activa el permiso de Contactos en la app")
             views.setViewVisibility(R.id.widget_list_empty, android.view.View.VISIBLE)
         } else {
             views.setViewVisibility(R.id.widget_list_empty, android.view.View.GONE)
             birthdays.forEach { (birthday, date) ->
                 val item = RemoteViews(context.packageName, R.layout.widget_list_item)
-                val age = birthday.ageOn(date)?.let { " · $it años" }.orEmpty()
-                item.setTextViewText(R.id.widget_item_title, birthday.name)
+                val age = birthday.ageOn(date)?.let { " ($it)" }.orEmpty()
+                item.setTextViewText(R.id.widget_item_title, birthday.name + age)
                 item.setTextColor(R.id.widget_item_title, primaryText)
-                item.setTextViewText(R.id.widget_item_detail,
-                    date.format(DateTimeFormatter.ofPattern("EEE d MMM", widgetLocale)) + age)
+                item.setTextViewText(R.id.widget_item_detail, "Cumpleaños")
                 item.setTextColor(R.id.widget_item_detail, secondaryText)
+                val uri = android.content.ContentUris.withAppendedId(
+                    android.provider.ContactsContract.Contacts.CONTENT_URI, birthday.contactId
+                )
+                val photo = try {
+                    android.provider.ContactsContract.Contacts.openContactPhotoInputStream(
+                        context.contentResolver, uri, true
+                    )?.use { android.graphics.BitmapFactory.decodeStream(it) }
+                } catch (_: Exception) { null }
+                if (photo != null) item.setImageViewBitmap(R.id.widget_item_avatar, photo)
+                else item.setImageViewResource(R.id.widget_item_avatar, android.R.drawable.sym_def_app_icon)
+                item.setViewVisibility(R.id.widget_item_avatar, android.view.View.VISIBLE)
                 views.addView(R.id.widget_list_items, item)
             }
         }
