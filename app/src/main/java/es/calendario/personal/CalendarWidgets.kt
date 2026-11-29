@@ -114,7 +114,7 @@ object WidgetUpdater {
 }
 
 abstract class BaseCalendarWidgetProvider : AppWidgetProvider() {
-    protected abstract fun createViews(context: Context): RemoteViews
+    protected abstract fun createViews(context: Context, appWidgetId: Int): RemoteViews
 
     fun refresh(context: Context, manager: AppWidgetManager = AppWidgetManager.getInstance(context)) {
         val ids = manager.getAppWidgetIds(ComponentName(context, javaClass))
@@ -125,7 +125,7 @@ abstract class BaseCalendarWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         appWidgetIds.forEach { appWidgetId ->
-            val views = createViews(context)
+            val views = createViews(context, appWidgetId)
             val opacity = context.getSharedPreferences(WidgetConfigActivity.PREFS, Context.MODE_PRIVATE)
                 .getInt(WidgetConfigActivity.opacityKey(appWidgetId), 88)
             val alpha = opacity.coerceIn(0, 100) * 255 / 100
@@ -206,7 +206,7 @@ class MonthCalendarWidgetProvider : BaseCalendarWidgetProvider() {
         }
     }
 
-    override fun createViews(context: Context): RemoteViews {
+    override fun createViews(context: Context, appWidgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_month)
         val month = displayedMonth(context)
         val settings = AppSettings.load(context)
