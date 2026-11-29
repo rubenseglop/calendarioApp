@@ -6,43 +6,88 @@
     android:orientation="vertical"
     android:padding="12dp"
     android:background="@drawable/widget_background">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical">
         <TextView
-            android:id="@+id/widget_list_title"
+            android:id="@+id/widget_date_number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="29"
+            android:textSize="42sp"
+            android:fontFamily="sans-serif-thin"
+            android:includeFontPadding="false"
+            android:layout_marginEnd="10dp"
+            android:textColor="#FFFFFF" />
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Próximos eventos"
-            android:textColor="#29304A"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/widget_list_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="domingo"
+                android:textSize="16sp"
+                android:fontFamily="sans-serif-light"
+                android:textColor="#FFFFFF" />
+            <TextView
+                android:id="@+id/widget_list_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="noviembre"
+                android:textSize="20sp"
+                android:fontFamily="sans-serif-condensed"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/widget_add_event"
+            android:layout_width="40dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="+"
+            android:textSize="34sp"
+            android:fontFamily="sans-serif-light"
+            android:textColor="#FFFFFF"
+            android:contentDescription="Añadir evento" />
+        <TextView
+            android:id="@+id/widget_refresh"
+            android:layout_width="42dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="⟳"
+            android:textSize="30sp"
+            android:fontFamily="sans-serif"
+            android:textColor="#FFFFFF"
+            android:contentDescription="Actualizar agenda" />
         <TextView
             android:id="@+id/widget_configure"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="38dp"
+            android:layout_height="48dp"
             android:gravity="center"
             android:text="⚙"
-            android:textColor="#29304A"
+            android:textSize="26sp"
+            android:textColor="#FFFFFF"
             android:contentDescription="Configurar transparencia" />
     </LinearLayout>
-    <TextView
-        android:id="@+id/widget_list_subtitle"
+
+    <View
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Tu agenda"
-        android:textColor="#777B8B"
-        android:textSize="11sp"
-        android:paddingBottom="6dp" />
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="#202A3A" />
+
     <LinearLayout
         android:id="@+id/widget_list_items"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical" />
+
     <LinearLayout
         android:id="@+id/widget_action_buttons"
         android:layout_width="match_parent"
@@ -50,16 +95,16 @@
         android:orientation="horizontal"
         android:gravity="end"
         android:paddingTop="6dp">
-        <TextView android:id="@+id/widget_add_event" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="8dp" android:text="+ Evento" android:textColor="#FFFFFF" android:textStyle="bold" android:background="#5263A8" />
-        <TextView android:id="@+id/widget_add_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:padding="8dp" android:text="+ Día" android:textColor="#FFFFFF" android:textStyle="bold" android:background="#665A8E" />
+        <TextView android:id="@+id/widget_add_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="8dp" android:text="+ Día" android:textColor="#FFFFFF" android:background="#5263A8" />
         <TextView android:id="@+id/widget_add_reminder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:padding="8dp" android:text="⏰" android:contentDescription="Añadir recordatorio" android:textColor="#FFFFFF" android:background="#9B5474" />
     </LinearLayout>
     <TextView
         android:id="@+id/widget_list_empty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#777B8B"
-        android:textSize="12sp"
+        android:textColor="#A0A0A0"
+        android:textSize="15sp"
+        android:fontFamily="sans-serif-condensed"
         android:visibility="gone"
-        android:paddingTop="8dp" />
+        android:paddingTop="12dp" />
 </LinearLayout>
