@@ -17,7 +17,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="29"
-            android:textSize="42sp"
+            android:textSize="21sp"
             android:fontFamily="sans-serif-thin"
             android:includeFontPadding="false"
             android:layout_marginEnd="10dp"
@@ -32,7 +32,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="domingo"
-                android:textSize="16sp"
+                android:textSize="8sp"
                 android:fontFamily="sans-serif-light"
                 android:textColor="#FFFFFF" />
             <TextView
@@ -40,7 +40,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="noviembre"
-                android:textSize="20sp"
+                android:textSize="10sp"
                 android:fontFamily="sans-serif-condensed"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
@@ -50,7 +50,7 @@
             android:layout_height="48dp"
             android:gravity="center"
             android:text="+"
-            android:textSize="34sp"
+            android:textSize="18sp"
             android:fontFamily="sans-serif-light"
             android:textColor="#FFFFFF"
             android:contentDescription="Añadir evento" />
@@ -60,7 +60,7 @@
             android:layout_height="48dp"
             android:gravity="center"
             android:text="⟳"
-            android:textSize="30sp"
+            android:textSize="16sp"
             android:fontFamily="sans-serif"
             android:textColor="#FFFFFF"
             android:contentDescription="Actualizar agenda" />
@@ -70,7 +70,7 @@
             android:layout_height="48dp"
             android:gravity="center"
             android:text="⚙"
-            android:textSize="26sp"
+            android:textSize="13sp"
             android:textColor="#FFFFFF"
             android:contentDescription="Configurar transparencia" />
     </LinearLayout>
@@ -78,7 +78,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="3dp"
         android:background="#202A3A" />
 
     <LinearLayout
@@ -103,7 +103,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="#A0A0A0"
-        android:textSize="15sp"
+        android:textSize="8sp"
         android:fontFamily="sans-serif-condensed"
         android:visibility="gone"
         android:paddingTop="12dp" />
