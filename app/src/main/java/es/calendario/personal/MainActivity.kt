@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -44,9 +45,36 @@ private val DateFormat = DateTimeFormatter.ISO_LOCAL_DATE
 private val TimeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 class MainActivity : ComponentActivity() {
+    private var updateInfo by mutableStateOf<AppUpdate?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { AppRoot() }
+        setContent {
+            AppRoot()
+            updateInfo?.let { update ->
+                AlertDialog(
+                    onDismissRequest = { updateInfo = null },
+                    title = { Text("Nueva versión disponible") },
+                    text = {
+                        Column {
+                            Text("Calendario ${update.versionName} ya está disponible.")
+                            if (update.releaseNotes.isNotBlank()) Text("\nNovedades:\n${update.releaseNotes}")
+                            Text("\nAl terminar la descarga, abre la notificación de Android para instalar la actualización.")
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            AppUpdateManager.downloadUpdate(this@MainActivity, update)
+                            updateInfo = null
+                        }) { Text("Descargar APK") }
+                    },
+                    dismissButton = { TextButton(onClick = { updateInfo = null }) { Text("Más tarde") } }
+                )
+            }
+        }
+        lifecycleScope.launch {
+            updateInfo = AppUpdateManager.checkForUpdate(this@MainActivity)
+        }
     }
 
     override fun onResume() {
