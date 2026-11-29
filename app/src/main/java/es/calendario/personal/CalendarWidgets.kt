@@ -264,29 +264,12 @@ class MonthCalendarWidgetProvider : BaseCalendarWidgetProvider() {
 
 class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
     companion object {
-        private const val ACTION_ADD_DAY = "es.calendario.personal.AGENDA_ADD_DAY"
         private const val ACTION_REFRESH = "es.calendario.personal.AGENDA_REFRESH"
-        private const val EXTRA_DATE = "agenda_date"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_REFRESH -> refresh(context)
-            ACTION_ADD_DAY -> {
-                val date = runCatching { LocalDate.parse(intent.getStringExtra(EXTRA_DATE)) }
-                    .getOrDefault(LocalDate.now())
-                val duration = AppSettings.load(context).defaultDurationMinutes.coerceAtLeast(15)
-                val begin = date.atTime(9, 0).atZone(widgetZone).toInstant().toEpochMilli()
-                val finish = begin + duration * 60_000L
-                val create = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
-                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
-                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, finish)
-                    .putExtra(CalendarContract.Events.ALL_DAY, false)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(create) }
-            }
-            else -> super.onReceive(context, intent)
-        }
+        if (intent.action == ACTION_REFRESH) refresh(context)
+        else super.onReceive(context, intent)
     }
 
     override fun configureActions(context: Context, views: RemoteViews, appWidgetId: Int) {
@@ -364,11 +347,16 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
                 section.setTextViewText(R.id.widget_section_title, label)
                 section.setTextColor(R.id.widget_section_title, secondaryText)
                 section.setTextColor(R.id.widget_section_add, secondaryText)
-                val addIntent = Intent(context, AgendaWidgetProvider::class.java)
-                    .setAction(ACTION_ADD_DAY).putExtra(EXTRA_DATE, date.toString())
-                val addPending = PendingIntent.getBroadcast(
-                    context, date.toEpochDay().toInt(), addIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                val begin = date.atTime(9, 0).atZone(widgetZone).toInstant().toEpochMilli()
+                val duration = AppSettings.load(context).defaultDurationMinutes.coerceAtLeast(15)
+                val addIntent = Intent(Intent.ACTION_INSERT)
+                    .setData(CalendarContract.Events.CONTENT_URI)
+                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, begin + duration * 60_000L)
+                    .putExtra(CalendarContract.Events.ALL_DAY, false)
+                val addPending = PendingIntent.getActivity(
+                    context, appWidgetId * 1000 + date.toEpochDay().toInt(),
+                    addIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 section.setOnClickPendingIntent(R.id.widget_section_add, addPending)
                 views.addView(R.id.widget_list_items, section)
