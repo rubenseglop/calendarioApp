@@ -58,8 +58,8 @@ class MainActivity : ComponentActivity() {
                     text = {
                         Column {
                             Text("Calendario ${update.versionName} ya está disponible.")
-                            if (update.releaseNotes.isNotBlank()) Text("\\nNovedades:\\n${update.releaseNotes}")
-                            Text("\\nAl terminar la descarga, abre la notificación de Android para instalar la actualización.")
+                            if (update.releaseNotes.isNotBlank()) Text("\nNovedades:\n${update.releaseNotes}")
+                            Text("\nAl terminar la descarga, abre la notificación de Android para instalar la actualización.")
                         }
                     },
                     confirmButton = {
