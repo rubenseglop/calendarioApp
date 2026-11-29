@@ -292,7 +292,7 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
         ))
     }
 
-    override fun createViews(context: Context): RemoteViews {
+    override fun createViews(context: Context, appWidgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list)
         val today = LocalDate.now()
         val settings = AppSettings.load(context)
