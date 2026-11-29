@@ -263,6 +263,31 @@ class MonthCalendarWidgetProvider : BaseCalendarWidgetProvider() {
 }
 
 class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
+    companion object {
+        private const val ACTION_ADD_DAY = "es.calendario.personal.AGENDA_ADD_DAY"
+        private const val ACTION_REFRESH = "es.calendario.personal.AGENDA_REFRESH"
+        private const val EXTRA_DATE = "agenda_date"
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            ACTION_REFRESH -> refresh(context)
+            ACTION_ADD_DAY -> {
+                val date = runCatching { LocalDate.parse(intent.getStringExtra(EXTRA_DATE)) }
+                    .getOrDefault(LocalDate.now())
+                val begin = date.atStartOfDay(widgetZone).toInstant().toEpochMilli()
+                val finish = date.plusDays(1).atStartOfDay(widgetZone).toInstant().toEpochMilli()
+                val create = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
+                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, finish)
+                    .putExtra(CalendarContract.Events.ALL_DAY, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(create) }
+            }
+            else -> super.onReceive(context, intent)
+        }
+    }
+
     override fun configureActions(context: Context, views: RemoteViews, appWidgetId: Int) {
         val now = System.currentTimeMillis()
         val start = java.time.Instant.ofEpochMilli(now).atZone(widgetZone)
@@ -270,73 +295,116 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
         val eventIntent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
             .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
             .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, start + 60 * 60 * 1000L)
-        val dayStart = LocalDate.now().atStartOfDay(widgetZone).toInstant().toEpochMilli()
-        val dayEnd = LocalDate.now().plusDays(1).atStartOfDay(widgetZone).toInstant().toEpochMilli()
-        val dayIntent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
-            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, dayStart)
-            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, dayEnd)
-            .putExtra(CalendarContract.Events.ALL_DAY, true)
-        val reminderIntent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
-            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
-            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, start + 15 * 60 * 1000L)
-            .putExtra(CalendarContract.Events.HAS_ALARM, true)
-        fun pending(code: Int, intent: Intent) = PendingIntent.getActivity(
+        fun activityPending(code: Int, intent: Intent) = PendingIntent.getActivity(
             context, appWidgetId * 10 + code, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        views.setOnClickPendingIntent(R.id.widget_add_event, pending(1, eventIntent))
-        views.setOnClickPendingIntent(R.id.widget_add_day, pending(2, dayIntent))
-        views.setOnClickPendingIntent(R.id.widget_add_reminder, pending(3, reminderIntent))
+        views.setOnClickPendingIntent(R.id.widget_add_event, activityPending(1, eventIntent))
+        val refresh = Intent(context, AgendaWidgetProvider::class.java).setAction(ACTION_REFRESH)
+        views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(
+            context, appWidgetId * 10 + 7, refresh,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        ))
     }
 
     override fun createViews(context: Context): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list)
-        views.setTextViewText(R.id.widget_list_title, "Próximos eventos")
-        views.setTextViewText(R.id.widget_list_subtitle, "Tu agenda")
-        views.removeAllViews(R.id.widget_list_items)
         val today = LocalDate.now()
-        val widgetSettings = AppSettings.load(context)
-        val accent = widgetAccent(widgetSettings)
-        val (_, primaryText, secondaryText) = widgetPalette(context, widgetSettings)
+        val settings = AppSettings.load(context)
+        val (_, primaryText, secondaryText) = widgetPalette(context, settings)
+        val accent = widgetAccent(settings)
+        views.setTextViewText(R.id.widget_date_number, today.dayOfMonth.toString())
+        views.setTextViewText(R.id.widget_list_title,
+            today.dayOfWeek.getDisplayName(TextStyle.FULL, widgetLocale).replaceFirstChar { it.uppercase(widgetLocale) })
+        views.setTextViewText(R.id.widget_list_subtitle,
+            today.month.getDisplayName(TextStyle.FULL, widgetLocale).replaceFirstChar { it.uppercase(widgetLocale) })
+        views.setTextColor(R.id.widget_date_number, primaryText)
         views.setTextColor(R.id.widget_list_title, primaryText)
         views.setTextColor(R.id.widget_list_subtitle, secondaryText)
         views.setTextColor(R.id.widget_list_empty, secondaryText)
-        listOf(R.id.widget_add_event, R.id.widget_add_day, R.id.widget_add_reminder).forEach {
-            views.setInt(it, "setBackgroundColor", accent)
+        views.setTextColor(R.id.widget_add_event, primaryText)
+        views.setTextColor(R.id.widget_refresh, primaryText)
+        views.setViewVisibility(R.id.widget_action_buttons, android.view.View.GONE)
+        views.removeAllViews(R.id.widget_list_items)
+
+        data class AgendaRow(
+            val date: LocalDate,
+            val title: String,
+            val detail: String,
+            val birthday: ContactBirthday? = null
+        )
+        val until = today.plusDays(settings.widgetDays.toLong())
+        val rows = mutableListOf<AgendaRow>()
+        WidgetData.events(context, today, until.plusDays(1)).forEach { event ->
+            val date = java.time.Instant.ofEpochMilli(event.begin).atZone(widgetZone).toLocalDate()
+            val time = if (event.allDay) "Todo el día" else
+                java.time.Instant.ofEpochMilli(event.begin).atZone(widgetZone).format(DateTimeFormatter.ofPattern("HH:mm"))
+            rows += AgendaRow(date, event.title, time)
         }
-        val events = WidgetData.events(context, today, today.plusDays(widgetSettings.widgetDays.toLong()))
-            .take(widgetSettings.widgetEventCount)
-        if (events.isEmpty()) {
-            views.setTextViewText(R.id.widget_list_empty, "No hay próximos eventos")
+        WidgetData.birthdays(context, today, settings.widgetDays, settings.widgetEventCount).forEach { (birthday, date) ->
+            rows += AgendaRow(date, birthday.name, "Cumpleaños", birthday)
+        }
+        val ordered = rows.sortedWith(compareBy<AgendaRow> { it.date }.thenBy { it.birthday == null }.thenBy { it.title })
+            .take(settings.widgetEventCount.coerceAtLeast(1))
+        if (ordered.isEmpty()) {
+            views.setTextViewText(R.id.widget_list_empty, "Ningún evento")
             views.setViewVisibility(R.id.widget_list_empty, android.view.View.VISIBLE)
         } else {
             views.setViewVisibility(R.id.widget_list_empty, android.view.View.GONE)
-            events.groupBy { java.time.Instant.ofEpochMilli(it.begin).atZone(widgetZone).toLocalDate() }
-                .toSortedMap()
-                .forEach { (date, dayEvents) ->
-                    val section = RemoteViews(context.packageName, R.layout.widget_list_section)
-                    val label = when (date) {
-                        today -> "HOY"
-                        today.plusDays(1) -> "MAÑANA"
-                        else -> date.format(DateTimeFormatter.ofPattern("d 'de' MMMM", widgetLocale))
-                            .replaceFirstChar { it.uppercase() }
-                    }
-                    section.setTextViewText(R.id.widget_section_title, label)
-                    section.setTextColor(R.id.widget_section_title, accent)
-                    views.addView(R.id.widget_list_items, section)
-                    dayEvents.forEach { event ->
-                        val item = RemoteViews(context.packageName, R.layout.widget_list_item)
-                        val eventDate = java.time.Instant.ofEpochMilli(event.begin).atZone(widgetZone)
-                        val timeLabel = if (event.allDay) "Todo el día" else eventDate.format(DateTimeFormatter.ofPattern("HH:mm"))
-                        item.setTextViewText(R.id.widget_item_title, event.title)
-                        item.setTextColor(R.id.widget_item_title, primaryText)
-                        item.setTextViewText(R.id.widget_item_detail, timeLabel)
-                        item.setTextColor(R.id.widget_item_detail, secondaryText)
-                        views.addView(R.id.widget_list_items, item)
-                    }
+            ordered.groupBy { it.date }.toSortedMap().forEach { (date, dayRows) ->
+                val section = RemoteViews(context.packageName, R.layout.widget_list_section)
+                val label = when (date) {
+                    today -> "Hoy"
+                    today.plusDays(1) -> "Mañana"
+                    else -> date.format(DateTimeFormatter.ofPattern("d MMM", widgetLocale))
+                        .replaceFirstChar { it.uppercase(widgetLocale) }
                 }
+                section.setTextViewText(R.id.widget_section_title, label)
+                section.setTextColor(R.id.widget_section_title, secondaryText)
+                section.setTextColor(R.id.widget_section_add, secondaryText)
+                val addIntent = Intent(context, AgendaWidgetProvider::class.java)
+                    .setAction(ACTION_ADD_DAY).putExtra(EXTRA_DATE, date.toString())
+                val addPending = PendingIntent.getBroadcast(
+                    context, date.toEpochDay().toInt(), addIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                section.setOnClickPendingIntent(R.id.widget_section_add, addPending)
+                views.addView(R.id.widget_list_items, section)
+
+                dayRows.forEach { row ->
+                    val item = RemoteViews(context.packageName, R.layout.widget_list_item)
+                    item.setTextViewText(R.id.widget_item_title,
+                        row.birthday?.ageOn(date)?.let { "${row.title} ($it)" } ?: row.title)
+                    item.setTextColor(R.id.widget_item_title, primaryText)
+                    item.setTextViewText(R.id.widget_item_detail, row.detail)
+                    item.setTextColor(R.id.widget_item_detail, secondaryText)
+                    if (row.birthday != null) {
+                        val photo = contactPhoto(context, row.birthday.contactId)
+                        if (photo != null) {
+                            item.setImageViewBitmap(R.id.widget_item_avatar, photo)
+                        } else {
+                            item.setImageViewResource(R.id.widget_item_avatar, android.R.drawable.sym_def_app_icon)
+                        }
+                        item.setViewVisibility(R.id.widget_item_avatar, android.view.View.VISIBLE)
+                    } else {
+                        item.setViewVisibility(R.id.widget_item_avatar, android.view.View.GONE)
+                    }
+                    views.addView(R.id.widget_list_items, item)
+                }
+            }
         }
         return views
+    }
+
+    private fun contactPhoto(context: Context, contactId: Long): android.graphics.Bitmap? {
+        return try {
+            val uri = android.content.ContentUris.withAppendedId(
+                android.provider.ContactsContract.Contacts.CONTENT_URI, contactId
+            )
+            context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { descriptor ->
+                android.graphics.BitmapFactory.decodeFileDescriptor(descriptor.fileDescriptor)
+            }
+        } catch (_: Exception) { null }
     }
 }
 
