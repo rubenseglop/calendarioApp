@@ -399,7 +399,7 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
 }
 
 class BirthdayWidgetProvider : BaseCalendarWidgetProvider() {
-    override fun createViews(context: Context): RemoteViews {
+    override fun createViews(context: Context, appWidgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_list)
         val today = LocalDate.now()
         views.setTextViewText(R.id.widget_date_number, today.dayOfMonth.toString())
