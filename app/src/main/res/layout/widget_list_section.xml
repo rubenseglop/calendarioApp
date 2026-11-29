@@ -1,11 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_section_title"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="7dp"
-    android:paddingBottom="2dp"
-    android:textColor="#5263A8"
-    android:textSize="10sp"
-    android:textStyle="bold"
-    android:letterSpacing="0.08" />
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingTop="9dp"
+    android:paddingBottom="2dp">
+    <TextView
+        android:id="@+id/widget_section_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Hoy"
+        android:textColor="#A0A0A0"
+        android:textSize="21sp"
+        android:fontFamily="sans-serif-light" />
+    <TextView
+        android:id="@+id/widget_section_add"
+        android:layout_width="40dp"
+        android:layout_height="38dp"
+        android:gravity="center"
+        android:text="+"
+        android:textSize="29sp"
+        android:fontFamily="sans-serif-light"
+        android:textColor="#A0A0A0"
+        android:contentDescription="Añadir evento este día" />
+</LinearLayout>
