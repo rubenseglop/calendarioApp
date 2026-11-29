@@ -401,9 +401,9 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
             val uri = android.content.ContentUris.withAppendedId(
                 android.provider.ContactsContract.Contacts.CONTENT_URI, contactId
             )
-            context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { descriptor ->
-                android.graphics.BitmapFactory.decodeFileDescriptor(descriptor.fileDescriptor)
-            }
+            android.provider.ContactsContract.Contacts.openContactPhotoInputStream(
+                context.contentResolver, uri, true
+            )?.use { stream -> android.graphics.BitmapFactory.decodeStream(stream) }
         } catch (_: Exception) { null }
     }
 }
