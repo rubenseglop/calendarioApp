@@ -882,8 +882,10 @@ private fun SettingsScreen(
                 Text("Restablecer configuración")
             }
             Spacer(Modifier.height(18.dp))
-            Text("Calendario · versión 0.9.1", color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text("Calendario · versión 0.9.3", color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall)
+            Text("Actualizaciones: se comprueban automáticamente al abrir la aplicación. Para que aparezca una versión nueva, debe publicarse en GitHub Releases con el APK adjunto.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             Text("Tus eventos permanecen en los calendarios del dispositivo. La sincronización depende de Android.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 6.dp, bottom = 28.dp))
