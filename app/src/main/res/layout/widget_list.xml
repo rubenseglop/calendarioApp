@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp"
+    android:padding="6dp"
     android:background="@drawable/widget_background">
 
     <LinearLayout
@@ -17,10 +17,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="29"
-            android:textSize="42sp"
+            android:textSize="23sp"
             android:fontFamily="sans-serif-thin"
             android:includeFontPadding="false"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="6dp"
             android:textColor="#FFFFFF" />
         <LinearLayout
             android:layout_width="0dp"
@@ -32,7 +32,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="domingo"
-                android:textSize="16sp"
+                android:textSize="11sp"
                 android:fontFamily="sans-serif-light"
                 android:textColor="#FFFFFF" />
             <TextView
@@ -40,7 +40,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="noviembre"
-                android:textSize="20sp"
+                android:textSize="12sp"
                 android:fontFamily="sans-serif-condensed"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
@@ -50,7 +50,7 @@
             android:layout_height="48dp"
             android:gravity="center"
             android:text="+"
-            android:textSize="34sp"
+            android:textSize="21sp"
             android:fontFamily="sans-serif-light"
             android:textColor="#FFFFFF"
             android:contentDescription="Añadir evento" />
@@ -60,7 +60,7 @@
             android:layout_height="48dp"
             android:gravity="center"
             android:text="⟳"
-            android:textSize="30sp"
+            android:textSize="19sp"
             android:fontFamily="sans-serif"
             android:textColor="#FFFFFF"
             android:contentDescription="Actualizar agenda" />
@@ -70,7 +70,7 @@
             android:layout_height="48dp"
             android:gravity="center"
             android:text="⚙"
-            android:textSize="26sp"
+            android:textSize="17sp"
             android:textColor="#FFFFFF"
             android:contentDescription="Configurar transparencia" />
     </LinearLayout>
@@ -78,7 +78,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="3dp"
         android:background="#202A3A"
         android:text="" />
 
@@ -95,7 +95,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="end"
-        android:paddingTop="6dp">
+        android:paddingTop="2dp">
         <TextView android:id="@+id/widget_add_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="8dp" android:text="+ Día" android:textColor="#FFFFFF" android:background="#5263A8" />
         <TextView android:id="@+id/widget_add_reminder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:padding="8dp" android:text="⏰" android:contentDescription="Añadir recordatorio" android:textColor="#FFFFFF" android:background="#9B5474" />
     </LinearLayout>
@@ -104,8 +104,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="#A0A0A0"
-        android:textSize="15sp"
+        android:textSize="10sp"
         android:fontFamily="sans-serif-condensed"
         android:visibility="gone"
-        android:paddingTop="12dp" />
+        android:paddingTop="4dp" />
 </LinearLayout>
