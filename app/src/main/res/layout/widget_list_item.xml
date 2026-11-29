@@ -4,12 +4,12 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingVertical="7dp">
+    android:paddingVertical="1dp">
     <ImageView
         android:id="@+id/widget_item_avatar"
-        android:layout_width="54dp"
-        android:layout_height="54dp"
-        android:layout_marginEnd="12dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="6dp"
         android:scaleType="centerCrop"
         android:visibility="gone"
         android:contentDescription="Foto del contacto" />
@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="#FFFFFF"
-            android:textSize="19sp"
+            android:textSize="11sp"
             android:fontFamily="sans-serif-condensed"
             android:maxLines="2"
             android:ellipsize="end" />
@@ -32,7 +32,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="#A0A0A0"
-            android:textSize="15sp"
+            android:textSize="9sp"
             android:fontFamily="sans-serif-condensed"
             android:maxLines="1" />
     </LinearLayout>
