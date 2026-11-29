@@ -275,12 +275,13 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
             ACTION_ADD_DAY -> {
                 val date = runCatching { LocalDate.parse(intent.getStringExtra(EXTRA_DATE)) }
                     .getOrDefault(LocalDate.now())
-                val begin = date.atStartOfDay(widgetZone).toInstant().toEpochMilli()
-                val finish = date.plusDays(1).atStartOfDay(widgetZone).toInstant().toEpochMilli()
+                val duration = AppSettings.load(context).defaultDurationMinutes.coerceAtLeast(15)
+                val begin = date.atTime(9, 0).atZone(widgetZone).toInstant().toEpochMilli()
+                val finish = begin + duration * 60_000L
                 val create = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
                     .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
                     .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, finish)
-                    .putExtra(CalendarContract.Events.ALL_DAY, true)
+                    .putExtra(CalendarContract.Events.ALL_DAY, false)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 runCatching { context.startActivity(create) }
             }
@@ -292,9 +293,10 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
         val now = System.currentTimeMillis()
         val start = java.time.Instant.ofEpochMilli(now).atZone(widgetZone)
             .withSecond(0).withNano(0).plusMinutes(5).toInstant().toEpochMilli()
+        val duration = AppSettings.load(context).defaultDurationMinutes.coerceAtLeast(15)
         val eventIntent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
             .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
-            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, start + 60 * 60 * 1000L)
+            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, start + duration * 60_000L)
         fun activityPending(code: Int, intent: Intent) = PendingIntent.getActivity(
             context, appWidgetId * 10 + code, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
