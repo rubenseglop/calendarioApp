@@ -5,7 +5,20 @@ plugins {
 }
 
 android {
-    namespace = "es.calendario.personal"
+    
+    signingConfigs {
+        create("masterRelease") {
+            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
+    }
+namespace = "es.calendario.personal"
     compileSdk = 36
 
     // Usamos el mismo keystore fijo en todos los builds de GitHub Actions.
@@ -34,6 +47,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("masterRelease")
+            isMinifyEnabled = false
+        }
+    }
 }
 
 dependencies {
