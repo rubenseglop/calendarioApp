@@ -1,100 +1,64 @@
 # Calendario
 
-Aplicación de calendario nativa para Android, en español, gratuita y sin publicidad. Reúne los eventos del dispositivo, la agenda diaria, los cumpleaños de tus contactos y widgets personalizables.
+Aplicación de calendario nativa para Android, en español, gratuita y sin publicidad. Reúne los eventos de los calendarios del dispositivo, la agenda diaria, los cumpleaños de los contactos y widgets personalizables.
 
 <p align="center">
-  <strong>Android 10 (API 29) o superior</strong> · <strong>Versión 0.9.6</strong> · <strong>Interfaz en español</strong>
+  **Android 10 (API 29) o superior** · **Versión 0.9.7** · **Interfaz en español**
 </p>
 
-## Funcionalidades
-
-### Calendario y eventos
+## Calendario y eventos
 - Vista mensual con navegación entre meses y acceso rápido al día actual.
-- Indicadores visuales para los días con eventos y cumpleaños.
-- Lectura, creación, edición y eliminación de eventos en los calendarios configurados en Android.
+- Indicadores para días con eventos y cumpleaños.
+- Lectura, creación, edición y eliminación de eventos de los calendarios configurados en Android.
 - Selección de calendario al crear eventos y filtros de calendarios visibles.
 - Eventos de día completo, descripción, hora de inicio y fin.
-- Duración y recordatorio predeterminados configurables.
+- Duración y recordatorios predeterminados configurables.
 
-### Agenda
-- Vista de agenda para consultar los eventos del día seleccionado.
-- Presentación agrupada por fechas.
+## Agenda y cumpleaños
+- Agenda de los eventos del día seleccionado, agrupada por fecha.
 - Cumpleaños del día y próximos cumpleaños, diferenciados de los eventos.
-- Diseño adaptable a orientación vertical y horizontal.
-
-### Cumpleaños
-- Lectura opcional de las fechas de nacimiento guardadas en los contactos del teléfono.
-- Visualización de cumpleaños en el calendario mensual y en la agenda.
-- Cálculo de edad cuando el contacto incluye el año de nacimiento.
+- Lectura opcional de fechas de nacimiento desde los contactos locales.
+- Cálculo de edad cuando se conoce el año de nacimiento.
 - Compatibilidad con cumpleaños sin año y con el 29 de febrero.
-- Los contactos se consultan localmente: la app no los modifica ni los envía a servidores.
 
-### Apariencia y widgets
+## Apariencia y widgets
 - Tema automático, claro u oscuro.
 - Colores de acento configurables.
 - Primer día de la semana configurable.
-- Widget de calendario mensual con navegación entre meses.
+- Widget de calendario mensual con navegación.
 - Widgets de agenda con horizonte y cantidad de eventos configurables.
 - Widget de cumpleaños.
-- Ajustes de widgets y transparencia individual.
-- Restablecimiento de preferencias sin borrar eventos ni contactos.
+- Ajustes individuales de widgets, incluida la transparencia.
 
-## Sincronización y almacenamiento
+## Sincronización y privacidad
+Los eventos se gestionan mediante el proveedor de calendarios de Android (CalendarContract) y utilizan las cuentas y calendarios configurados en el dispositivo. La sincronización con Google depende de los ajustes de Android y de la cuenta.
 
-**Eventos:** la aplicación utiliza el proveedor de calendarios de Android (`CalendarContract`). Trabaja con las cuentas y calendarios que ya están configurados en el dispositivo, incluidos los de Google. La sincronización con Google depende de la cuenta y de los ajustes de sincronización de Android.
+Los cumpleaños se leen localmente desde los contactos, solo si se concede el permiso. La aplicación no envía eventos ni contactos a servidores propios.
 
-**Cumpleaños:** se leen localmente desde los contactos del dispositivo, únicamente si el usuario concede el permiso correspondiente.
-
-La aplicación no utiliza servidores propios para almacenar eventos ni contactos.
-
-## Privacidad y permisos
-
-Los permisos se solicitan cuando se necesitan:
-
-| Permiso | Para qué se utiliza |
-| --- | --- |
-| `READ_CALENDAR` | Consultar los eventos de los calendarios del dispositivo. |
-| `WRITE_CALENDAR` | Crear, modificar y eliminar eventos. |
-| `READ_CONTACTS` | Leer las fechas de cumpleaños de los contactos (opcional). |
-
-Si no se concede el permiso de contactos, el calendario y la agenda siguen funcionando sin mostrar cumpleaños. La aplicación no crea eventos duplicados de cumpleaños en Google Calendar.
-
-## Requisitos
-
+## Requisitos y permisos
 - Android 10 (API 29) o posterior.
-- Para desarrollar: JDK 17, Android SDK Platform 36 y Gradle 8.13.
+- READ_CALENDAR y WRITE_CALENDAR para consultar y gestionar eventos.
+- READ_CONTACTS opcional para mostrar cumpleaños.
 
 ## Descargar
+Versión estable: **0.9.7**. [Descargar desde GitHub Releases](https://github.com/rubenseglop/calendarioApp/releases).
 
-Consulta la pestaña [Releases](https://github.com/rubenseglop/calendarioApp/releases) para descargar las versiones publicadas.
+## Actualizaciones
+Al abrirse, la aplicación comprueba GitHub Releases y avisa si hay una versión más reciente. Puedes descargar el APK y abrir el instalador del sistema; Android siempre solicita confirmación antes de instalar.
 
-También puedes consultar las compilaciones y sus resultados en [GitHub Actions](https://github.com/rubenseglop/calendarioApp/actions).
+GitHub Actions compila, firma y publica las versiones. Incrementa versionCode y actualiza versionName en app/build.gradle.kts para cada lanzamiento.
 
-## Compilar desde el código fuente
+## Firma de publicación
+Calendario utiliza el certificado maestro común a las nueve aplicaciones Android. La clave privada se almacena como secreto de GitHub Actions y no debe subirse al repositorio. Secretos: SIGNING_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS y KEY_PASSWORD. Mantén una copia de seguridad segura de la clave maestra.
 
-Clona el repositorio y ejecuta desde su directorio raíz:
+## Compilar
+Con JDK 17, Android SDK y Gradle:
 
-```bash
+~~~bash
 gradle :app:assembleDebug
-```
+~~~
 
-El APK de depuración se genera en:
-
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-### Entorno de desarrollo
-
-- Android Gradle Plugin 8.13.2
-- Gradle 8.13
-- Kotlin y Jetpack Compose
-- Android SDK 36
-
-## Estado del proyecto
-
-La aplicación continúa en desarrollo. Las funciones existentes se mantienen como prioridad.
+APK de depuración: app/build/outputs/apk/debug/app-debug.apk.
 
 ## Licencia
-
-Este proyecto se distribuye bajo la licencia **MIT**. Puedes usar, copiar, modificar, distribuir y sublicenciar el software, incluso con fines comerciales, siempre que conserves el aviso de copyright y el texto de la licencia. Consulta el archivo [LICENSE](LICENSE) para leer los términos completos.
+Consulta el archivo LICENSE para conocer los términos de distribución.
