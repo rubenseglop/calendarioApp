@@ -62,3 +62,9 @@ APK de depuración: app/build/outputs/apk/debug/app-debug.apk.
 
 ## Licencia
 Consulta el archivo LICENSE para conocer los términos de distribución.
+
+## Licencia
+
+Este proyecto se distribuye bajo la **Apache License 2.0**. Consulta el archivo [LICENSE](LICENSE) para ver el texto completo.
+
+Copyright 2026 rubenseglop.
