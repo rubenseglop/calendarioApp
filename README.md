@@ -3,7 +3,7 @@
 Aplicación de calendario nativa para Android, en español, gratuita y sin publicidad. Reúne los eventos del dispositivo, la agenda diaria, los cumpleaños de tus contactos y widgets personalizables.
 
 <p align="center">
-  <strong>Android 10 (API 29) o superior</strong> · <strong>Versión 0.9.1</strong> · <strong>Interfaz en español</strong>
+  <strong>Android 10 (API 29) o superior</strong> · <strong>Versión 0.9.6</strong> · <strong>Interfaz en español</strong>
 </p>
 
 ## Funcionalidades
