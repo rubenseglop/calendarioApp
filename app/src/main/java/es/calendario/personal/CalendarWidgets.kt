@@ -3,6 +3,7 @@ package es.calendario.personal
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -141,9 +142,17 @@ abstract class BaseCalendarWidgetProvider : AppWidgetProvider() {
             listOf(R.id.widget_list_subtitle, R.id.widget_list_empty, R.id.widget_month_hint).forEach {
                 runCatching { views.setTextColor(it, secondaryText) }
             }
-            listOf(R.id.widget_add_event, R.id.widget_add_day, R.id.widget_add_reminder).forEach {
-                runCatching { views.setInt(it, "setBackgroundColor", accent) }
+            listOf(R.id.widget_add_event, R.id.widget_add_day, R.id.widget_add_reminder,
+                R.id.widget_refresh).forEach {
+                runCatching { views.setTextColor(it, accent) }
             }
+            val widgetPrefs = context.getSharedPreferences(WidgetConfigActivity.PREFS, Context.MODE_PRIVATE)
+            val fontSize = widgetPrefs.getInt(
+                WidgetConfigActivity.fontSizeKey(appWidgetId), WidgetConfigActivity.DEFAULT_FONT_SIZE
+            ).coerceIn(WidgetConfigActivity.MIN_FONT_SIZE, WidgetConfigActivity.MAX_FONT_SIZE)
+            views.setTextViewTextSize(R.id.widget_list_title, android.util.TypedValue.COMPLEX_UNIT_SP, fontSize.toFloat())
+            views.setTextViewTextSize(R.id.widget_list_subtitle, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 2).coerceAtLeast(8).toFloat())
+            views.setTextViewTextSize(R.id.widget_list_empty, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 2).coerceAtLeast(8).toFloat())
             val openApp = PendingIntent.getActivity(
                 context, appWidgetId, Intent(context, MainActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -262,16 +271,13 @@ class MonthCalendarWidgetProvider : BaseCalendarWidgetProvider() {
     }
 }
 
-class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
-    companion object {
-        private const val ACTION_REFRESH = "es.calendario.personal.AGENDA_REFRESH"
-    }
-
+class WidgetRefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == ACTION_REFRESH) refresh(context)
-        else super.onReceive(context, intent)
+        WidgetUpdater.refresh(context)
     }
+}
 
+class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
     override fun configureActions(context: Context, views: RemoteViews, appWidgetId: Int) {
         val now = System.currentTimeMillis()
         val start = java.time.Instant.ofEpochMilli(now).atZone(widgetZone)
@@ -285,7 +291,7 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         views.setOnClickPendingIntent(R.id.widget_add_event, activityPending(1, eventIntent))
-        val refresh = Intent(context, AgendaWidgetProvider::class.java).setAction(ACTION_REFRESH)
+        val refresh = Intent(context, WidgetRefreshReceiver::class.java)
         views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(
             context, appWidgetId * 10 + 7, refresh,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -298,6 +304,9 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
         val settings = AppSettings.load(context)
         val (_, primaryText, secondaryText) = widgetPalette(context, settings)
         val accent = widgetAccent(settings)
+        val fontSize = context.getSharedPreferences(WidgetConfigActivity.PREFS, Context.MODE_PRIVATE)
+            .getInt(WidgetConfigActivity.fontSizeKey(appWidgetId), WidgetConfigActivity.DEFAULT_FONT_SIZE)
+            .coerceIn(WidgetConfigActivity.MIN_FONT_SIZE, WidgetConfigActivity.MAX_FONT_SIZE)
         views.setTextViewText(R.id.widget_date_number, today.dayOfMonth.toString())
         views.setTextViewText(R.id.widget_list_title,
             today.dayOfWeek.getDisplayName(TextStyle.FULL, widgetLocale).replaceFirstChar { it.uppercase(widgetLocale) })
@@ -345,6 +354,7 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
                         .replaceFirstChar { it.uppercase(widgetLocale) }
                 }
                 section.setTextViewText(R.id.widget_section_title, label)
+                section.setTextViewTextSize(R.id.widget_section_title, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 2).coerceAtLeast(8).toFloat())
                 section.setTextColor(R.id.widget_section_title, secondaryText)
                 section.setTextColor(R.id.widget_section_add, secondaryText)
                 val begin = date.atTime(9, 0).atZone(widgetZone).toInstant().toEpochMilli()
@@ -366,7 +376,9 @@ class AgendaWidgetProvider : BaseCalendarWidgetProvider() {
                     item.setTextViewText(R.id.widget_item_title,
                         row.birthday?.ageOn(date)?.let { "${row.title} ($it)" } ?: row.title)
                     item.setTextColor(R.id.widget_item_title, primaryText)
+                    item.setTextViewTextSize(R.id.widget_item_title, android.util.TypedValue.COMPLEX_UNIT_SP, fontSize.toFloat())
                     item.setTextViewText(R.id.widget_item_detail, row.detail)
+                    item.setTextViewTextSize(R.id.widget_item_detail, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 4).coerceAtLeast(8).toFloat())
                     item.setTextColor(R.id.widget_item_detail, secondaryText)
                     if (row.birthday != null) {
                         val photo = contactPhoto(context, row.birthday.contactId)
@@ -416,6 +428,9 @@ class BirthdayWidgetProvider : BaseCalendarWidgetProvider() {
         views.setTextColor(R.id.widget_list_title, primaryText)
         views.setTextColor(R.id.widget_list_subtitle, secondaryText)
         views.setTextColor(R.id.widget_list_empty, secondaryText)
+        val fontSize = context.getSharedPreferences(WidgetConfigActivity.PREFS, Context.MODE_PRIVATE)
+            .getInt(WidgetConfigActivity.fontSizeKey(appWidgetId), WidgetConfigActivity.DEFAULT_FONT_SIZE)
+            .coerceIn(WidgetConfigActivity.MIN_FONT_SIZE, WidgetConfigActivity.MAX_FONT_SIZE)
         val birthdays = WidgetData.birthdays(context, today, settings.widgetDays, settings.widgetEventCount)
         if (birthdays.isEmpty()) {
             views.setTextViewText(R.id.widget_list_empty,
@@ -429,7 +444,9 @@ class BirthdayWidgetProvider : BaseCalendarWidgetProvider() {
                 val age = birthday.ageOn(date)?.let { " ($it)" }.orEmpty()
                 item.setTextViewText(R.id.widget_item_title, birthday.name + age)
                 item.setTextColor(R.id.widget_item_title, primaryText)
+                item.setTextViewTextSize(R.id.widget_item_title, android.util.TypedValue.COMPLEX_UNIT_SP, fontSize.toFloat())
                 item.setTextViewText(R.id.widget_item_detail, "Cumpleaños")
+                item.setTextViewTextSize(R.id.widget_item_detail, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 4).coerceAtLeast(8).toFloat())
                 item.setTextColor(R.id.widget_item_detail, secondaryText)
                 val uri = android.content.ContentUris.withAppendedId(
                     android.provider.ContactsContract.Contacts.CONTENT_URI, birthday.contactId
