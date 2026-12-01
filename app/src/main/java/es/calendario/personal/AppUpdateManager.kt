@@ -80,6 +80,7 @@ object AppUpdateManager {
                         DownloadManager.STATUS_SUCCESSFUL -> return@withContext manager.getUriForDownloadedFile(downloadId)
                             ?: error("No se pudo abrir el APK descargado.")
                         DownloadManager.STATUS_FAILED -> error("Android no ha podido descargar la actualización.")
+                        else -> Unit
                     }
                 }
                 delay(300)
