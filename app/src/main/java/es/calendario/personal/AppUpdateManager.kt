@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -47,17 +48,50 @@ object AppUpdateManager {
         } catch (_: Exception) { null } finally { connection?.disconnect() }
     }
 
-    fun downloadUpdate(context: Context, update: AppUpdate) {
+    suspend fun downloadUpdate(
+        context: Context,
+        update: AppUpdate,
+        onProgress: (Long, Long) -> Unit
+    ) {
+        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val request = DownloadManager.Request(Uri.parse(update.apkUrl)).apply {
             setTitle("Calendario ${update.versionName}")
-            setDescription("Descargando actualización. Abre la notificación cuando termine para instalarla.")
+            setDescription("Descargando actualización…")
             setMimeType("application/vnd.android.package-archive")
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             setAllowedOverMetered(true)
             setAllowedOverRoaming(false)
-            setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, "Calendario-${update.versionName}.apk")
+            setDestinationInExternalFilesDir(
+                context,
+                Environment.DIRECTORY_DOWNLOADS,
+                "Calendario-${update.versionName}.apk"
+            )
         }
-        (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+        val downloadId = manager.enqueue(request)
+        val apkUri = withContext(Dispatchers.IO) {
+            while (true) {
+                val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId))
+                cursor.use {
+                    if (!it.moveToFirst()) error("No se encuentra la descarga.")
+                    val downloaded = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                    val total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                    withContext(Dispatchers.Main) { onProgress(downloaded, total) }
+                    when (it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
+                        DownloadManager.STATUS_SUCCESSFUL -> return@withContext manager.getUriForDownloadedFile(downloadId)
+                            ?: error("No se pudo abrir el APK descargado.")
+                        DownloadManager.STATUS_FAILED -> error("Android no ha podido descargar la actualización.")
+                    }
+                }
+                delay(300)
+            }
+            @Suppress("UNREACHABLE_CODE")
+            Uri.EMPTY
+        }
+        val installIntent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+            setDataAndType(apkUri, "application/vnd.android.package-archive")
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(installIntent)
     }
 
     private fun compareVersions(first: String, second: String): Int {
