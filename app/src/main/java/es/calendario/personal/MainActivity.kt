@@ -46,6 +46,10 @@ private val TimeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 class MainActivity : ComponentActivity() {
     private var updateInfo by mutableStateOf<AppUpdate?>(null)
+    private var updateDownloading by mutableStateOf(false)
+    private var updateProgress by mutableStateOf(0f)
+    private var updateDownloaded by mutableStateOf(0L)
+    private var updateTotal by mutableStateOf(-1L)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,22 +57,47 @@ class MainActivity : ComponentActivity() {
             AppRoot()
             updateInfo?.let { update ->
                 AlertDialog(
-                    onDismissRequest = { updateInfo = null },
+                    onDismissRequest = { if (!updateDownloading) updateInfo = null },
                     title = { Text("Nueva versión disponible") },
                     text = {
                         Column {
                             Text("Calendario ${update.versionName} ya está disponible.")
                             if (update.releaseNotes.isNotBlank()) Text("\nNovedades:\n${update.releaseNotes}")
-                            Text("\nAl terminar la descarga, abre la notificación de Android para instalar la actualización.")
+                            Text("\nLa descarga muestra aquí el progreso real y también en la notificación de Android.")
+                            if (updateDownloading) {
+                                if (updateTotal > 0) {
+                                    LinearProgressIndicator(progress = updateProgress / 100f, modifier = Modifier.fillMaxWidth())
+                                    Text("${updateProgress.toInt()} % · ${"%.1f".format(updateDownloaded / 1048576f)} / ${"%.1f".format(updateTotal / 1048576f)} MB", style = MaterialTheme.typography.bodySmall)
+                                } else {
+                                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                    Text("Descargando APK…", style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = {
-                            AppUpdateManager.downloadUpdate(this@MainActivity, update)
-                            updateInfo = null
-                        }) { Text("Descargar APK") }
+                        TextButton(enabled = !updateDownloading, onClick = {
+                            updateDownloading = true
+                            updateProgress = 0f
+                            updateDownloaded = 0L
+                            updateTotal = -1L
+                            lifecycleScope.launch {
+                                try {
+                                    AppUpdateManager.downloadUpdate(this@MainActivity, update) { downloaded, total ->
+                                        updateDownloaded = downloaded
+                                        updateTotal = total
+                                        if (total > 0) updateProgress = downloaded.toFloat() / total * 100f
+                                    }
+                                    updateInfo = null
+                                } catch (error: Exception) {
+                                    Toast.makeText(this@MainActivity, error.localizedMessage ?: "No se pudo descargar la actualización.", Toast.LENGTH_LONG).show()
+                                } finally {
+                                    updateDownloading = false
+                                }
+                            }
+                        }) { Text(if (updateDownloading) "Descargando…" else "Descargar APK") }
                     },
-                    dismissButton = { TextButton(onClick = { updateInfo = null }) { Text("Más tarde") } }
+                    dismissButton = { TextButton(enabled = !updateDownloading, onClick = { updateInfo = null }) { Text("Más tarde") } }
                 )
             }
         }
