@@ -293,13 +293,18 @@ private fun CalendarApp(settings: AppSettings, onSettingsChange: (AppSettings) -
                         Manifest.permission.WRITE_CALENDAR
                     ))
                 }
-                selected == Destination.CALENDAR -> MonthScreen(
-                    month, selectedDate, visibleEvents, repository, visibleBirthdays, settings.firstDayOfWeek,
-                    onPrevious = { month = month.minusMonths(1) },
-                    onNext = { month = month.plusMonths(1) },
-                    onSelect = { selectedDate = it; month = YearMonth.from(it) },
-                    onEventClick = { editingEvent = it; showEditor = true }
-                )
+                selected == Destination.CALENDAR -> Column(Modifier.fillMaxSize()) {
+                    UpcomingEventCountdown(visibleEvents)
+                    Box(Modifier.weight(1f)) {
+                        MonthScreen(
+                            month, selectedDate, visibleEvents, repository, visibleBirthdays, settings.firstDayOfWeek,
+                            onPrevious = { month = month.minusMonths(1) },
+                            onNext = { month = month.plusMonths(1) },
+                            onSelect = { selectedDate = it; month = YearMonth.from(it) },
+                            onEventClick = { editingEvent = it; showEditor = true }
+                        )
+                    }
+                }
                 selected == Destination.AGENDA -> AgendaScreen(
                     selectedDate, visibleEvents, repository, visibleBirthdays,
                     onDateChange = { selectedDate = it; month = YearMonth.from(it) },
@@ -991,3 +996,41 @@ private fun SettingsSwitch(title: String, checked: Boolean, subtitle: String, on
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
+
+@Composable
+private fun UpcomingEventCountdown(events: List<CalendarEvent>) {
+    val next = events.filter { it.begin >= System.currentTimeMillis() }.minByOrNull { it.begin }
+    if (next != null) {
+        val remaining = (next.begin - System.currentTimeMillis()).coerceAtLeast(0L)
+        val days = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(remaining)
+        val hours = java.util.concurrent.TimeUnit.MILLISECONDS.toHours(remaining) % 24
+        val label = when {
+            days > 0 -> "En $days días y $hours horas"
+            hours > 0 -> "En $hours horas"
+            else -> "En menos de una hora"
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("PRÓXIMO EVENTO", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(next.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 1)
+                    Text(java.time.Instant.ofEpochMilli(next.begin).atZone(ZoneId.systemDefault())
+                        .format(DateTimeFormatter.ofPattern("EEE d MMM · HH:mm", Spanish)),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+                Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+        }
+    }
+}
+
