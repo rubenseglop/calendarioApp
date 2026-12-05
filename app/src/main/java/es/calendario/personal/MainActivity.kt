@@ -256,6 +256,7 @@ private fun CalendarApp(settings: AppSettings, onSettingsChange: (AppSettings) -
                     IconButton(onClick = { selected = Destination.AGENDA }) {
                         Icon(Icons.Default.ViewAgenda, contentDescription = "Ver agenda")
                     }
+                    AppSharingButton("Calendario")
                 }
             )
         },
