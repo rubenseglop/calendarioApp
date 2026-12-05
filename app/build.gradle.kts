@@ -24,8 +24,8 @@ defaultConfig {
         applicationId = "es.calendario.personal"
         minSdk = 29
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.9.8"
+        versionCode = 19
+        versionName = "0.9.9"
     }
 
     buildFeatures { compose = true }
@@ -45,6 +45,7 @@ defaultConfig {
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.core:core-ktx:1.17.0")
+    implementation("com.google.zxing:core:3.5.4")
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
