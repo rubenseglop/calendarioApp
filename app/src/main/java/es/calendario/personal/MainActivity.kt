@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CalendarWidgetRefreshWorker.ensureScheduled(this)
         setContent {
             AppRoot()
             updateInfo?.let { update ->
