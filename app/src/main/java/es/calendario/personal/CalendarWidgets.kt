@@ -125,6 +125,7 @@ abstract class BaseCalendarWidgetProvider : AppWidgetProvider() {
     protected open fun configureActions(context: Context, views: RemoteViews, appWidgetId: Int) {}
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
+        CalendarWidgetRefreshWorker.ensureScheduled(context)
         appWidgetIds.forEach { appWidgetId ->
             val views = createViews(context, appWidgetId)
             val opacity = context.getSharedPreferences(WidgetConfigActivity.PREFS, Context.MODE_PRIVATE)
