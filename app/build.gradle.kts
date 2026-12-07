@@ -24,8 +24,8 @@ defaultConfig {
         applicationId = "es.calendario.personal"
         minSdk = 29
         targetSdk = 35
-        versionCode = 19
-        versionName = "0.9.9"
+        versionCode = 20
+        versionName = "0.9.10"
     }
 
     buildFeatures { compose = true }
@@ -60,5 +60,6 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.7")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.glance:glance-material3:1.1.1")
+    implementation("androidx.work:work-runtime-ktx:2.10.5")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
