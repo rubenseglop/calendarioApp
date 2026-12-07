@@ -30,7 +30,7 @@ class CalendarWidgetRefreshWorker(
         return try {
             WidgetUpdater.refresh(applicationContext)
             if (inputData.getBoolean(KEY_WATCH_CHANGES, false)) {
-                enqueueContentWatcher(applicationContext)
+                enqueueContentWatcher(applicationContext, ExistingWorkPolicy.APPEND_OR_REPLACE)
             }
             Result.success()
         } catch (_: Exception) {
@@ -55,10 +55,10 @@ class CalendarWidgetRefreshWorker(
                 periodic
             )
 
-            enqueueContentWatcher(context.applicationContext)
+            enqueueContentWatcher(context.applicationContext, ExistingWorkPolicy.KEEP)
         }
 
-        private fun enqueueContentWatcher(context: Context) {
+        private fun enqueueContentWatcher(context: Context, policy: ExistingWorkPolicy) {
             val constraints = Constraints.Builder()
                 .addContentUriTrigger(CalendarContract.CONTENT_URI, true)
                 .addContentUriTrigger(ContactsContract.Contacts.CONTENT_URI, true)
@@ -73,7 +73,7 @@ class CalendarWidgetRefreshWorker(
 
             WorkManager.getInstance(context).enqueueUniqueWork(
                 CONTENT_WORK,
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                policy,
                 request
             )
         }
